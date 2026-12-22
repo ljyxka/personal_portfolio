@@ -15,16 +15,16 @@ export interface Project {
 /** 作品列表：按展示顺序排列（当前为 TECH_DESIGN 中的占位数据，后续替换为真实仓库链接） */
 export const projects: Project[] = [
   {
-    year: 2025,
-    name: 'AI 聊天助手',
-    desc: '基于 C++ 和 LLM 的本地知识库应用',
-    github: 'https://github.com/yourname/ai-assistant',
+    year: 2026,
+    name: '个人作品集',
+    desc: '基于 Astro 和 Tailwind CSS 的艺术型作品展示集',
+    github: 'https://github.com/ljyxka/personal_portfolio',
   },
   {
-    year: 2024,
-    name: '高性能网络库',
-    desc: '用 C++ 实现的异步 IO 网络通信库',
-    github: 'https://github.com/yourname/net-lib',
+    year: 2025,
+    name: 'ollama',
+    desc: '用 C++ 实现传说中的 AGI 工具（fake）',
+    github: 'https://github.com/ljyxka/llama',
   },
   // 新增作品：在数组里复制一项并修改内容即可，无需触动页面与组件代码
 ];
