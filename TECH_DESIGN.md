@@ -38,6 +38,7 @@ personal_portfolio/
     ├── components/          # 页面组件
     │   ├── Nav.astro        # 顶部导航
     │   ├── ProjectCard.astro # 作品卡片
+    │   ├── ProjectsWindow.astro # 作品「新窗口」浮层（查看我的作品 → 转场出现，右上角返回）
     │   └── FluidBackground.astro # 流体渐变背景
     ├── data/
     │   └── projects.ts      # 作品数据（唯一维护文件）

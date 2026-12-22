@@ -1,11 +1,12 @@
 ---
 // src/pages/index.astro
-// 功能：网站首页。首屏 Hero（个人介绍 + 流体背景 + 引导按钮），下方为作品区（卡片网格，数据来自 src/data/projects.ts）与简短「关于」区
+// 功能：网站首页。首屏 Hero（个人介绍 + 流体背景 + 引导按钮）与简短「关于」区；
+//       作品区以「新窗口」浮层（ProjectsWindow）呈现：点「查看我的作品」后首屏文字上移离场 → 新窗口文字下滑入场，右上角「返回」反向退出
 // 对应 PRD：2.1 首页（Hero）、2.2 作品区（Projects）、3 风格与交互（桌面与手机自适应）
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Nav from '../components/Nav.astro';
 import FluidBackground from '../components/FluidBackground.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectsWindow from '../components/ProjectsWindow.astro';
 import { projects } from '../data/projects';
 
 // 页脚版权年份，自动取当前年，避免每年手改
@@ -25,7 +26,7 @@ const currentYear = new Date().getFullYear();
       <FluidBackground />
 
       {/* relative 让内容层压在绝对定位的背景层之上；渐入动效只改 opacity/transform，不影响布局 */}
-      <div class="hero-content page-container relative py-section">
+      <div class="hero-content page-container relative py-section" data-hero-content>
         <p class="hero-eyebrow text-sm font-medium tracking-[0.2em] text-ink-soft">个人作品集</p>
 
         <h1
@@ -37,13 +38,18 @@ const currentYear = new Date().getFullYear();
         <p class="hero-subtitle mt-6 text-lg text-ink-soft sm:text-xl">一名C++程序员，AI应用开发者</p>
 
         <div class="hero-actions mt-10 flex flex-wrap items-center gap-4">
-          {/* 主 CTA：锚点滚动到作品区（html 已开启平滑滚动，区块带 scroll-mt 避开吸顶导航） */}
-          <a
-            href="#projects"
-            class="hero-cta hero-cta--primary inline-flex items-center justify-center rounded-pill bg-accent-amber px-6 py-3 text-sm font-semibold text-ink shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-accent-coral hover:shadow-lift"
+          {/*
+            主 CTA：不再页内滚动，而是触发「新窗口」转场（当前文字上移离场 → 作品窗口文字下滑入场）。
+            data-open-projects 由本页脚本监听；用 button 而非 a#projects，避免无意义的锚点跳转。
+            cursor-pointer：Tailwind v4 preflight 把按钮默认光标改成了 default，这里显式恢复手型。
+          */}
+          <button
+            type="button"
+            class="hero-cta hero-cta--primary inline-flex cursor-pointer items-center justify-center rounded-pill bg-accent-amber px-6 py-3 text-sm font-semibold text-ink shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-accent-coral hover:shadow-lift"
+            data-open-projects
           >
             查看我的作品
-          </a>
+          </button>
           {/* 次 CTA：跳到页内「关于」区，作为「了解更多」的落点 */}
           <a
             href="#about"
@@ -55,29 +61,9 @@ const currentYear = new Date().getFullYear();
       </div>
     </section>
 
-    {/* ===== 作品区：标题 + 简介 + 卡片网格；作品内容全部来自 projects.ts，页面不硬编码 ===== */}
-    <section id="projects" class="scroll-mt-20 py-section">
-      <div class="page-container">
-        <header class="projects-header max-w-2xl">
-          <h2 class="section-title font-display text-3xl font-semibold text-ink sm:text-4xl">作品</h2>
-          <p class="section-desc mt-4 text-ink-soft">
-            这里收录了我做过的一些项目，点击任意卡片会在新窗口打开对应的 GitHub 仓库。
-          </p>
-        </header>
-
-        {/* 响应式网格：手机单列、平板两列、桌面三列 */}
-        <div class="card-grid mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {
-            projects.map((project) => (
-              <ProjectCard {...project} />
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
     {/* ===== 关于区：Hero「了解更多」的落点；只写 PRD 中已有的事实，不编造额外履历 ===== */}
-    <section id="about" class="scroll-mt-20 pb-section">
+    {/* 作品区已移入 ProjectsWindow 浮层（DOM 中只保留一份，仍由 projects.ts 驱动），所以这里用 py-section 自己撑开上下留白 */}
+    <section id="about" class="scroll-mt-20 py-section">
       <div class="page-container">
         <div class="about-panel rounded-card border border-line bg-sand/60 p-8 sm:p-10">
           <h2 class="section-title font-display text-2xl font-semibold text-ink sm:text-3xl">
@@ -91,7 +77,8 @@ const currentYear = new Date().getFullYear();
     </section>
   </main>
 
-  <footer class="border-t border-line/70">
+  {/* site-footer 类供转场脚本在窗口打开时设为 inert，避免键盘焦点跑到遮罩背后 */}
+  <footer class="site-footer border-t border-line/70">
     <div
       class="page-container flex flex-col gap-2 py-8 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between"
     >
@@ -99,6 +86,9 @@ const currentYear = new Date().getFullYear();
       <span>Astro + Tailwind CSS 构建</span>
     </div>
   </footer>
+
+  {/* 作品「新窗口」：固定定位覆盖全屏，放在文档末尾不影响布局流；作品数据经 props 传入，组件内不硬编码 */}
+  <ProjectsWindow projects={projects} />
 </BaseLayout>
 
 <style>
@@ -117,6 +107,209 @@ const currentYear = new Date().getFullYear();
   .hero-content {
     animation: hero-rise 0.7s ease-out both;
   }
+
+  /* ===== 「查看我的作品」转场：首屏文字离场 / 入场 =====
+     动画作用在 .hero-content 的子元素上（而不是整块容器），配合逐行延迟做出「文字一行行移出/滑入」的层次；
+     这里的时长与延迟必须与下方脚本里的 HERO_OUT_MS / HERO_IN_MS 对应，改动画时两处一起改。 */
+
+  /* 离场：当前窗口（首屏）文字向上移出 */
+  .hero-content.is-leaving > * {
+    animation: hero-text-out 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  /* 入场（点「返回」后）：首屏文字从上方下滑到位 */
+  .hero-content.is-returning > * {
+    animation: hero-text-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* 逐行错峰：第 2 行起每行多等 40~45ms，避免所有文字同时位移显得生硬 */
+  .hero-content.is-leaving > *:nth-child(2) {
+    animation-delay: 0.04s;
+  }
+  .hero-content.is-leaving > *:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+  .hero-content.is-leaving > *:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .hero-content.is-returning > *:nth-child(2) {
+    animation-delay: 0.045s;
+  }
+  .hero-content.is-returning > *:nth-child(3) {
+    animation-delay: 0.09s;
+  }
+  .hero-content.is-returning > *:nth-child(4) {
+    animation-delay: 0.135s;
+  }
+
+  @keyframes hero-text-out {
+    from {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate3d(0, -32px, 0);
+    }
+  }
+
+  @keyframes hero-text-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -32px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
 </style>
+
+
+<script>
+  // 功能：首屏 ↔ 作品「新窗口」的转场控制（对应 PRD 2.1 引导按钮、2.2 作品区）
+  // 时序：点「查看我的作品」→ 首屏文字向上移出 → 新窗口出现、其文字向下滑入；
+  //       点「返回」→ 窗口文字向上移出 → 首屏文字向下滑入。
+  // 说明：本脚本只负责状态切换（hidden / class / data-state），具体动效由本页上方 <style> 与 ProjectsWindow.astro 的 CSS 承担。
+
+  // —— 首屏文字动效总时长：对应 <style> 中 hero-text-out（0.26s + 3×0.04s）与 hero-text-in（0.4s + 3×0.045s），留约 20ms 余量 ——
+  const HERO_OUT_MS = 400;
+  const HERO_IN_MS = 550;
+
+  // —— 新窗口文字动效的基准时长与错峰，对应 ProjectsWindow.astro 的 window-text-in / window-text-out ——
+  const WINDOW_IN_BASE_MS = 360;
+  const WINDOW_IN_STAGGER_MS = 55;
+  const WINDOW_OUT_BASE_MS = 260;
+  const WINDOW_OUT_STAGGER_MS = 40;
+
+  const heroContent = document.querySelector<HTMLElement>('[data-hero-content]');
+  const projectsWindow = document.querySelector<HTMLElement>('[data-projects-window]');
+  const backdrop = document.querySelector<HTMLElement>('[data-projects-backdrop]');
+  const closeButton = document.querySelector<HTMLButtonElement>('[data-close-projects]');
+  const openButtons = document.querySelectorAll<HTMLElement>('[data-open-projects]');
+  // 导航「作品」仍是 #projects 锚点：有本脚本时拦掉锚点跳转，改走同一套「新窗口」转场
+  const anchorOpeners = document.querySelectorAll<HTMLAnchorElement>('a[href="#projects"]');
+  // 窗口打开期间把导航、首屏、关于区、页脚设为 inert：键盘焦点与读屏器不会落到遮罩背后的内容上
+  const backgroundRegions = document.querySelectorAll<HTMLElement>('.site-nav, #top, #about, .site-footer');
+
+  if (heroContent && projectsWindow && backdrop && closeButton) {
+    // 错峰总时长按窗口内文字/卡片数量动态算：以后只改 projects.ts 加作品，转场时长自动跟上，不会截断动画
+    const itemCount = projectsWindow.querySelectorAll('[data-window-item]').length;
+    const windowInMs = Math.max(
+      WINDOW_IN_BASE_MS + Math.max(0, itemCount - 1) * WINDOW_IN_STAGGER_MS,
+      420 // 面板自身入场 0.42s，至少等它播完
+    );
+    const windowOutMs = Math.max(
+      WINDOW_OUT_BASE_MS + Math.max(0, itemCount - 1) * WINDOW_OUT_STAGGER_MS,
+      380 // 面板淡出 0.38s
+    );
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // 系统开启「减少动态效果」时不再空等：直接切换状态（动画本身已被 global.css 压到 0.01ms）
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => window.setTimeout(resolve, reducedMotion.matches ? 0 : ms));
+
+    let view: 'hero' | 'projects' = 'hero'; // 当前显示的是首屏还是作品窗口
+    let isOpening = false;                  // 打开流程进行中
+    let isClosing = false;                  // 关闭流程进行中
+    let sequence = 0;                       // 转场序号：await 回来发现序号变了就放弃后续步骤，避免被后发起的转场覆盖
+    let lastTrigger: HTMLElement | null = null; // 从哪个入口打开的，关闭后把焦点还回去
+
+    const setBackgroundInert = (inert: boolean) => {
+      backgroundRegions.forEach((region) => {
+        region.inert = inert;
+      });
+    };
+
+    const openProjects = async (trigger: HTMLElement) => {
+      if (view !== 'hero' || isOpening || isClosing) return;
+      isOpening = true;
+      const id = ++sequence;
+      lastTrigger = trigger;
+
+      // ① 当前窗口（首屏）的文字向上移出
+      heroContent.classList.remove('is-returning');
+      heroContent.classList.add('is-leaving');
+
+      await wait(HERO_OUT_MS);
+      if (id !== sequence) return;
+
+      // ② 新窗口出现：先撤 hidden，再强制一次回流，保证入场动画从第一帧开始播（否则浏览器可能合并样式导致动画不触发）
+      backdrop.hidden = false;
+      projectsWindow.hidden = false;
+      void projectsWindow.offsetWidth;
+      backdrop.dataset.state = 'visible';
+      projectsWindow.dataset.state = 'entering';
+      view = 'projects';
+      document.body.classList.add('is-projects-open'); // 锁住页面滚动，避免背后内容跟着滚
+      setBackgroundInert(true);
+      // 每次打开都从窗口内容顶部开始看
+      projectsWindow.querySelector<HTMLElement>('[data-projects-scroll]')?.scrollTo({ top: 0 });
+      // 焦点交给「返回」，键盘用户按回车即可退回
+      closeButton.focus({ preventScroll: true });
+
+      await wait(windowInMs);
+      isOpening = false;
+      if (id !== sequence) return; // 入场途中已被「返回」接管，收尾工作交给关闭流程
+
+      // 入场结束回到静止态：keyframes 终态与基础样式一致，撤销 data-state 不会造成跳动
+      projectsWindow.dataset.state = 'open';
+    };
+
+    const closeProjects = async () => {
+      if (view !== 'projects' || isClosing) return;
+      isOpening = false; // 允许在入场途中直接「返回」，由本次关闭流程接管
+      isClosing = true;
+      const id = ++sequence;
+
+      // ③ 新窗口的文字向上移出，遮罩同步淡出
+      projectsWindow.dataset.state = 'leaving';
+      backdrop.dataset.state = '';
+
+      await wait(windowOutMs);
+      if (id !== sequence) return;
+
+      // ④ 收起窗口与遮罩，首屏文字向下滑入
+      projectsWindow.hidden = true;
+      backdrop.hidden = true;
+      projectsWindow.dataset.state = '';
+      document.body.classList.remove('is-projects-open');
+      setBackgroundInert(false);
+      heroContent.classList.remove('is-leaving');
+      heroContent.classList.add('is-returning');
+      view = 'hero';
+
+      await wait(HERO_IN_MS);
+      isClosing = false;
+      if (id !== sequence) return;
+
+      heroContent.classList.remove('is-returning');
+      // 焦点还给打开窗口的入口按钮 / 链接，键盘操作不会丢失位置
+      lastTrigger?.focus({ preventScroll: true });
+    };
+
+    openButtons.forEach((button) => {
+      button.addEventListener('click', () => void openProjects(button));
+    });
+
+    anchorOpeners.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        // 拦掉默认锚点跳转，改走「新窗口」转场
+        event.preventDefault();
+        void openProjects(link);
+      });
+    });
+
+    closeButton.addEventListener('click', () => void closeProjects());
+
+    // 点击遮罩（窗口以外的暗区）等同「返回」
+    backdrop.addEventListener('click', () => void closeProjects());
+
+    // Esc 关闭：模态窗口的通用预期
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') void closeProjects();
+    });
+  }
+</script>
 
 

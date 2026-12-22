@@ -49,9 +49,15 @@
 /* ========== 基础样式 ========== */
 @layer base {
   html {
-    /* 锚点跳转（如「查看我的作品」）平滑滚动；在下方 reduced-motion 中会被关闭 */
+    /* 锚点跳转（如导航「关于」、「了解更多」、Logo 回顶）平滑滚动；在下方 reduced-motion 中会被关闭。
+       注：「查看我的作品」不再滚动页面，而是打开作品「新窗口」浮层（见 ProjectsWindow.astro 与 index.astro 转场脚本） */
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* 作品「新窗口」打开期间锁住页面滚动，避免背后内容跟着滚（由 index.astro 转场脚本加/去该 class） */
+  body.is-projects-open {
+    overflow: hidden;
   }
 
   body {
