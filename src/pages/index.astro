@@ -1,10 +1,9 @@
 ---
 // src/pages/index.astro
-// 功能：网站首页。首屏 Hero（个人介绍 + 流体背景 + 引导按钮）与简短「关于」区；
-//       作品区以「新窗口」浮层（ProjectsWindow）呈现：点「查看我的作品」后首屏文字上移离场 → 新窗口文字下滑入场，右上角「返回」反向退出
+// 功能：网站首页。只有首屏 Hero（个人介绍 + 流体背景 + 引导按钮），已去掉吸顶导航与「关于」区；
+//       作品区以全屏「新窗口」（ProjectsWindow）呈现：点「查看我的作品」后首屏文字上移离场 → 新窗口文字下滑入场，右上角「返回」反向退出
 // 对应 PRD：2.1 首页（Hero）、2.2 作品区（Projects）、3 风格与交互（桌面与手机自适应）
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Nav from '../components/Nav.astro';
 import FluidBackground from '../components/FluidBackground.astro';
 import ProjectsWindow from '../components/ProjectsWindow.astro';
 import { projects } from '../data/projects';
@@ -14,14 +13,9 @@ const currentYear = new Date().getFullYear();
 ---
 
 <BaseLayout description="牛庆红的个人作品集：一名 C++ 程序员，AI 应用开发者。">
-  <Nav />
-
   <main>
-    {/* ===== Hero：人名为主视觉 + 一句副标 + 两个 CTA + 流体背景，占满首屏（扣除导航 4rem 高度） ===== */}
-    <section
-      id="top"
-      class="hero relative isolate flex min-h-[calc(100dvh-4rem)] items-center overflow-hidden"
-    >
+    {/* ===== Hero：人名为主视觉 + 一句副标 + 主 CTA + 流体背景；去掉吸顶导航后直接铺满整屏（min-h-dvh） ===== */}
+    <section id="top" class="hero relative isolate flex min-h-dvh items-center overflow-hidden">
       {/* 流体渐变背景垫在内容之下，纯 CSS 无 JS */}
       <FluidBackground />
 
@@ -50,34 +44,12 @@ const currentYear = new Date().getFullYear();
           >
             查看我的作品
           </button>
-          {/* 次 CTA：跳到页内「关于」区，作为「了解更多」的落点 */}
-          <a
-            href="#about"
-            class="hero-cta hero-cta--ghost inline-flex items-center justify-center rounded-pill border border-line bg-cream/70 px-6 py-3 text-sm font-medium text-ink transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-sand"
-          >
-            了解更多
-          </a>
-        </div>
-      </div>
-    </section>
-
-    {/* ===== 关于区：Hero「了解更多」的落点；只写 PRD 中已有的事实，不编造额外履历 ===== */}
-    {/* 作品区已移入 ProjectsWindow 浮层（DOM 中只保留一份，仍由 projects.ts 驱动），所以这里用 py-section 自己撑开上下留白 */}
-    <section id="about" class="scroll-mt-20 py-section">
-      <div class="page-container">
-        <div class="about-panel rounded-card border border-line bg-sand/60 p-8 sm:p-10">
-          <h2 class="section-title font-display text-2xl font-semibold text-ink sm:text-3xl">
-            关于我
-          </h2>
-          <p class="mt-4 max-w-2xl leading-relaxed text-ink-soft">
-            我是一名 C++ 程序员，同时在做 AI 应用开发。这个站点用来集中展示我的作品，新作品会陆续补充在作品区。
-          </p>
         </div>
       </div>
     </section>
   </main>
 
-  {/* site-footer 类供转场脚本在窗口打开时设为 inert，避免键盘焦点跑到遮罩背后 */}
+  {/* site-footer 类供转场脚本在窗口打开时设为 inert，避免键盘焦点跑到全屏窗口背后 */}
   <footer class="site-footer border-t border-line/70">
     <div
       class="page-container flex flex-col gap-2 py-8 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between"
@@ -184,15 +156,12 @@ const currentYear = new Date().getFullYear();
 
   const heroContent = document.querySelector<HTMLElement>('[data-hero-content]');
   const projectsWindow = document.querySelector<HTMLElement>('[data-projects-window]');
-  const backdrop = document.querySelector<HTMLElement>('[data-projects-backdrop]');
   const closeButton = document.querySelector<HTMLButtonElement>('[data-close-projects]');
   const openButtons = document.querySelectorAll<HTMLElement>('[data-open-projects]');
-  // 导航「作品」仍是 #projects 锚点：有本脚本时拦掉锚点跳转，改走同一套「新窗口」转场
-  const anchorOpeners = document.querySelectorAll<HTMLAnchorElement>('a[href="#projects"]');
-  // 窗口打开期间把导航、首屏、关于区、页脚设为 inert：键盘焦点与读屏器不会落到遮罩背后的内容上
-  const backgroundRegions = document.querySelectorAll<HTMLElement>('.site-nav, #top, #about, .site-footer');
+  // 窗口打开期间把首屏与页脚设为 inert：键盘焦点与读屏器不会落到全屏窗口背后的内容上
+  const backgroundRegions = document.querySelectorAll<HTMLElement>('#top, .site-footer');
 
-  if (heroContent && projectsWindow && backdrop && closeButton) {
+  if (heroContent && projectsWindow && closeButton) {
     // 错峰总时长按窗口内文字/卡片数量动态算：以后只改 projects.ts 加作品，转场时长自动跟上，不会截断动画
     const itemCount = projectsWindow.querySelectorAll('[data-window-item]').length;
     const windowInMs = Math.max(
@@ -235,10 +204,8 @@ const currentYear = new Date().getFullYear();
       if (id !== sequence) return;
 
       // ② 新窗口出现：先撤 hidden，再强制一次回流，保证入场动画从第一帧开始播（否则浏览器可能合并样式导致动画不触发）
-      backdrop.hidden = false;
       projectsWindow.hidden = false;
       void projectsWindow.offsetWidth;
-      backdrop.dataset.state = 'visible';
       projectsWindow.dataset.state = 'entering';
       view = 'projects';
       document.body.classList.add('is-projects-open'); // 锁住页面滚动，避免背后内容跟着滚
@@ -262,16 +229,14 @@ const currentYear = new Date().getFullYear();
       isClosing = true;
       const id = ++sequence;
 
-      // ③ 新窗口的文字向上移出，遮罩同步淡出
+      // ③ 新窗口的文字向上移出，整块窗口同步淡出
       projectsWindow.dataset.state = 'leaving';
-      backdrop.dataset.state = '';
 
       await wait(windowOutMs);
       if (id !== sequence) return;
 
-      // ④ 收起窗口与遮罩，首屏文字向下滑入
+      // ④ 收起窗口，首屏文字向下滑入
       projectsWindow.hidden = true;
-      backdrop.hidden = true;
       projectsWindow.dataset.state = '';
       document.body.classList.remove('is-projects-open');
       setBackgroundInert(false);
@@ -284,7 +249,7 @@ const currentYear = new Date().getFullYear();
       if (id !== sequence) return;
 
       heroContent.classList.remove('is-returning');
-      // 焦点还给打开窗口的入口按钮 / 链接，键盘操作不会丢失位置
+      // 焦点还给打开窗口的「查看我的作品」按钮，键盘操作不会丢失位置
       lastTrigger?.focus({ preventScroll: true });
     };
 
@@ -292,18 +257,7 @@ const currentYear = new Date().getFullYear();
       button.addEventListener('click', () => void openProjects(button));
     });
 
-    anchorOpeners.forEach((link) => {
-      link.addEventListener('click', (event) => {
-        // 拦掉默认锚点跳转，改走「新窗口」转场
-        event.preventDefault();
-        void openProjects(link);
-      });
-    });
-
     closeButton.addEventListener('click', () => void closeProjects());
-
-    // 点击遮罩（窗口以外的暗区）等同「返回」
-    backdrop.addEventListener('click', () => void closeProjects());
 
     // Esc 关闭：模态窗口的通用预期
     document.addEventListener('keydown', (event) => {

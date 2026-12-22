@@ -1,9 +1,10 @@
 ---
 // src/components/ProjectsWindow.astro
-// 功能：作品「新窗口」浮层。由 Hero「查看我的作品」按钮（以及导航「作品」）打开，展示标题、简介与卡片网格，
+// 功能：作品「新窗口」。由 Hero「查看我的作品」按钮打开，铺满整个视口（与首页同尺寸），展示标题、简介与卡片网格，
 //       窗口右上角提供「返回」按钮关闭；打开 / 关闭的转场动画都在本组件的 scoped CSS 中定义
-// 对应 PRD：2.2 作品区（标题与简介、卡片网格、点击跳转 GitHub）、3 风格与交互（暖色调、圆角细边框、轻量动效）
+// 对应 PRD：2.2 作品区（全屏新窗口、标题与简介、卡片网格、点击跳转 GitHub）、3 风格与交互（暖色调、圆角细边框、轻量动效）
 // 对应 AGENTS：3 数据与组件分离（作品内容由 projects.ts 经 props 传入，组件内不硬编码作品内容）
+import FluidBackground from './FluidBackground.astro';
 import ProjectCard from './ProjectCard.astro';
 import type { Project } from '../data/projects';
 
@@ -14,109 +15,93 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-{/* 遮罩：压暗并轻模糊背后的首屏，把视觉焦点交给新窗口；点击遮罩等同「返回」 */}
-<div class="projects-backdrop" data-projects-backdrop hidden></div>
-
 {/*
   新窗口本体：默认 hidden，无 JS 时不占位也不抢焦点。
+  fixed inset-0 铺满视口，体量与首页 Hero（min-h-dvh）一致；isolate 让内部流体背景的层级只在窗口内生效。
   role="dialog" + aria-modal 让读屏器把它识别为模态窗口，标题由窗口内 h2 提供（aria-labelledby）。
 */}
 <section
   id="projects"
-  class="projects-window fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+  class="projects-window fixed inset-0 z-50 isolate overflow-hidden bg-cream"
   role="dialog"
   aria-modal="true"
   aria-labelledby="projects-window-title"
   data-projects-window
   hidden
 >
-  {/* 面板：「圆角细边框 + 暖色底 + 轻阴影」的窗口纸张；自身不滚动，交给下方内容区滚动 */}
-  <div
-    class="projects-window-panel flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-card border border-line bg-cream shadow-lift"
-  >
-    {/* 窗口标题栏：左侧窗口装饰点 + 「作品集」标识，右上角固定「返回」按钮 */}
-    <div
-      class="projects-window-bar flex items-center justify-between gap-4 border-b border-line bg-sand/70 px-5 py-3.5 sm:px-6"
-    >
-      <span class="flex items-center gap-2.5">
-        {/* 三个暖色小圆点模拟窗口装饰，强化「这是一个新打开的窗口」的隐喻，纯装饰故对读屏器隐藏 */}
-        <span class="flex items-center gap-1.5" aria-hidden="true">
-          <span class="h-2.5 w-2.5 rounded-full bg-accent-amber"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-accent-coral"></span>
-          <span class="h-2.5 w-2.5 rounded-full bg-accent-blush"></span>
-        </span>
-        <span class="font-display text-sm font-semibold tracking-wide text-ink-soft">作品集</span>
-      </span>
+  {/* 与首屏同一套流体背景：让新窗口保持和首页一致的暖色氛围与体量，而不是一张干巴巴的白纸 */}
+  <FluidBackground />
 
-      {/* 右上角「返回」：点击走反向转场（窗口文字上移离场 → 首屏文字下滑入场），逻辑在 index.astro 脚本中 */}
-      <button
-        type="button"
-        class="projects-window-back inline-flex cursor-pointer items-center gap-1.5 rounded-pill border border-line bg-cream px-4 py-1.5 text-sm font-medium text-ink transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent-amber/70 hover:bg-sand"
-        data-close-projects
-      >
-        <span aria-hidden="true">←</span>
-        返回
-      </button>
+  {/* 窗口框架：竖向 flex 撑满整屏；标题栏固定不动、内容区自滚动。转场动画挂在这一层（panel-in / panel-out） */}
+  <div class="projects-window-panel relative z-10 flex h-full flex-col">
+    {/* 窗口标题栏：左侧窗口装饰点 + 「作品集」标识，右上角固定「返回」按钮 */}
+    <div class="projects-window-bar shrink-0 border-b border-line/70 bg-cream/80 backdrop-blur-md">
+      <div class="page-container flex items-center justify-between gap-4 py-4">
+        <span class="flex items-center gap-2.5">
+          {/* 三个暖色小圆点模拟窗口装饰，强化「这是一个新打开的窗口」的隐喻，纯装饰故对读屏器隐藏 */}
+          <span class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="h-2.5 w-2.5 rounded-full bg-accent-amber"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-accent-coral"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-accent-blush"></span>
+          </span>
+          <span class="font-display text-sm font-semibold tracking-wide text-ink-soft">作品集</span>
+        </span>
+
+        {/* 右上角「返回」：点击走反向转场（窗口文字上移离场 → 首屏文字下滑入场），逻辑在 index.astro 脚本中 */}
+        <button
+          type="button"
+          class="projects-window-back inline-flex cursor-pointer items-center gap-1.5 rounded-pill border border-line bg-cream px-4 py-1.5 text-sm font-medium text-ink transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent-amber/70 hover:bg-sand"
+          data-close-projects
+        >
+          <span aria-hidden="true">←</span>
+          返回
+        </button>
+      </div>
     </div>
 
-    {/* 内容区：自行滚动，作品多于一屏时在窗口内滚动，保证「返回」始终留在右上角可见 */}
-    <div
-      class="projects-window-body overflow-y-auto px-6 py-8 sm:px-10 sm:py-10"
-      data-projects-scroll
-    >
-      <header class="projects-header max-w-2xl">
-        {/* data-window-item + --item-index：供入场/离场动画做逐项错峰，序号 0 起 */}
-        <h2
-          id="projects-window-title"
-          class="section-title font-display text-3xl font-semibold text-ink sm:text-4xl"
-          data-window-item
-          style="--item-index: 0"
-        >
-          作品
-        </h2>
-        <p class="section-desc mt-4 text-ink-soft" data-window-item style="--item-index: 1">
-          这里收录了我做过的一些项目，点击任意卡片会在新窗口打开对应的 GitHub 仓库。
-        </p>
-      </header>
+    {/*
+      内容区：flex-1 占据标题栏以下的全部高度并自滚动（作品很多时只滚内容，右上角「返回」始终可见）。
+      内层 page-container 与首页共用同一最大宽度与左右边距；min-h-full + justify-center 让内容少时垂直居中、多时从顶部排起。
+    */}
+    <div class="projects-window-body min-h-0 flex-1 overflow-y-auto" data-projects-scroll>
+      <div class="page-container flex min-h-full flex-col justify-center py-section">
+        <header class="projects-header max-w-2xl">
+          {/* data-window-item + --item-index：供入场/离场动画做逐项错峰，序号 0 起 */}
+          <h2
+            id="projects-window-title"
+            class="section-title font-display text-3xl font-semibold text-ink sm:text-4xl lg:text-5xl"
+            data-window-item
+            style="--item-index: 0"
+          >
+            作品
+          </h2>
+          <p class="section-desc mt-4 text-lg text-ink-soft" data-window-item style="--item-index: 1">
+            这里收录了我做过的一些项目，点击任意卡片会在新窗口打开对应的 GitHub 仓库。
+          </p>
+        </header>
 
-      {/* 卡片网格：窗口内宽度有限，手机单列、≥sm 两列；卡片数据仍全部来自 projects.ts */}
-      <div class="card-grid mt-10 grid gap-5 sm:grid-cols-2">
-        {
-          projects.map((project, index) => (
-            /* 外层包一层仅用于承载错峰动画序号；h-full 让卡片在网格行内等高 */
-            <div
-              class="projects-window-item h-full"
-              data-window-item
-              style={`--item-index: ${index + 2}`}
-            >
-              <ProjectCard {...project} />
-            </div>
-          ))
-        }
+        {/* 卡片网格：窗口铺满整屏后空间充裕，手机单列、≥sm 两列、≥lg 三列；卡片数据仍全部来自 projects.ts */}
+        <div class="card-grid mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            projects.map((project, index) => (
+              /* 外层包一层仅用于承载错峰动画序号；h-full 让卡片在网格行内等高 */
+              <div
+                class="projects-window-item h-full"
+                data-window-item
+                style={`--item-index: ${index + 2}`}
+              >
+                <ProjectCard {...project} />
+              </div>
+            ))
+          }
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  /* 遮罩：用主文字色 ink 加低透明度压暗 + 轻微模糊，保持暖色调而不是纯黑遮罩 */
-  .projects-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 40; /* 盖住吸顶导航（z-30），低于新窗口本体（z-50） */
-    background-color: rgb(43 38 34 / 0.3);
-    backdrop-filter: blur(6px);
-    opacity: 0;
-    transition: opacity 0.3s ease-out;
-  }
-
-  /* 遮罩淡入：脚本在窗口出现时把 data-state 置为 visible；关闭时清空即淡出 */
-  .projects-backdrop[data-state='visible'] {
-    opacity: 1;
-  }
-
-  /* hidden 属性优先于工具类的 display（flex），保证关闭状态不占位、不响应点击 */
-  .projects-backdrop[hidden],
+  /* hidden 属性优先于工具类的 display，保证关闭状态不占位、不响应点击 */
   .projects-window[hidden] {
     display: none;
   }
@@ -124,9 +109,9 @@ const { projects } = Astro.props;
   /* ===== 新窗口转场动效 =====
      时长与 index.astro 转场脚本里的常量必须保持一致：
      入场单帧 0.36s + 每项错峰 55ms（脚本按作品数量动态算总时长）；
-     离场单帧 0.26s + 每项错峰 40ms，面板淡出 0.38s。 */
+     离场单帧 0.26s + 每项错峰 40ms，整块窗口淡出 0.38s。 */
 
-  /* 面板整体：自上方轻微下移 + 略小放大到原尺寸，暗示「新窗口」浮现到位 */
+  /* 窗口框架整体：自上方轻微下移 + 略小放大到原尺寸，暗示「新窗口」浮现到位 */
   .projects-window[data-state='entering'] .projects-window-panel {
     animation: window-panel-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -137,7 +122,7 @@ const { projects } = Astro.props;
     animation-delay: calc(var(--item-index, 0) * 55ms);
   }
 
-  /* 关闭时反向：窗口文字向上移出，面板同步淡出并上移 */
+  /* 关闭时反向：窗口文字向上移出，整块窗口同步淡出并上移 */
   .projects-window[data-state='leaving'] [data-window-item] {
     animation: window-text-out 0.26s cubic-bezier(0.4, 0, 1, 1) both;
     animation-delay: calc(var(--item-index, 0) * 40ms);

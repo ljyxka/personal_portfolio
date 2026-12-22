@@ -49,8 +49,8 @@
 /* ========== 基础样式 ========== */
 @layer base {
   html {
-    /* 锚点跳转（如导航「关于」、「了解更多」、Logo 回顶）平滑滚动；在下方 reduced-motion 中会被关闭。
-       注：「查看我的作品」不再滚动页面，而是打开作品「新窗口」浮层（见 ProjectsWindow.astro 与 index.astro 转场脚本） */
+    /* 预留锚点平滑滚动（站内已无导航与「关于」区，暂无页内锚点入口）；在下方 reduced-motion 中会被关闭。
+       注：「查看我的作品」不滚动页面，而是打开全屏作品「新窗口」（见 ProjectsWindow.astro 与 index.astro 转场脚本） */
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
@@ -104,7 +104,7 @@
 /* ========== 可复用组件类 ========== */
 @layer components {
   /* 页面内容统一容器：限制最大宽度并复用左右安全边距 px-gutter（1.5rem），
-     让导航、Hero、作品区的内容左右边界对齐；桌面端居中，手机端铺满 */
+     让首页 Hero 与作品窗口的内容左右边界对齐；桌面端居中，手机端铺满 */
   .page-container {
     width: 100%;
     max-width: 72rem; /* 72rem = 1152px，与 max-w-6xl 对齐 */

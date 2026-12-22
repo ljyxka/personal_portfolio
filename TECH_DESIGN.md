@@ -8,7 +8,7 @@
 
 | 技术 | 用途 |
 |------|------|
-| **Astro** | 静态站点生成器，输出纯 HTML，默认不发送 JavaScript |
+| **Astro** | 静态站点生成器，输出纯 HTML；仅首页内联一小段原生 JS 负责「首屏 ↔ 作品新窗口」转场（无框架、无外部依赖） |
 | **Tailwind CSS** | 原子化 CSS，快速实现流体渐变、圆角卡片、悬浮动画 |
 | **TypeScript** | 作品数据类型检查，减少低级错误 |
 | **GitHub Pages / Vercel** | 免费静态托管，推代码自动部署 |
@@ -36,16 +36,15 @@ personal_portfolio/
 │   └── images/              # 作品图片、背景图
 └── src/
     ├── components/          # 页面组件
-    │   ├── Nav.astro        # 顶部导航
     │   ├── ProjectCard.astro # 作品卡片
-    │   ├── ProjectsWindow.astro # 作品「新窗口」浮层（查看我的作品 → 转场出现，右上角返回）
-    │   └── FluidBackground.astro # 流体渐变背景
+    │   ├── ProjectsWindow.astro # 作品「新窗口」：铺满整屏（与首屏同尺寸），查看我的作品 → 转场出现，右上角返回
+    │   └── FluidBackground.astro # 流体渐变背景（首页与作品窗口共用）
     ├── data/
     │   └── projects.ts      # 作品数据（唯一维护文件）
     ├── layouts/
     │   └── BaseLayout.astro # 页面通用布局
     ├── pages/
-    │   └── index.astro      # 首页（Hero + 作品区）
+    │   └── index.astro      # 首页（Hero + 内联转场脚本；无吸顶导航、无关于区）
     └── styles/
         └── global.css
 ```
