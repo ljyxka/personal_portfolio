@@ -4,22 +4,22 @@ overview: 在空目录用 Astro + Tailwind 按 PRD / TECH_DESIGN / AGENTS 搭好
 todos:
   - id: scaffold
     content: 初始化 Astro + Tailwind + TS，保留现有 PRD/TECH_DESIGN/AGENTS
-    status: in_progress
+    status: completed
   - id: layout-styles
     content: 实现 global.css 变量与 BaseLayout.astro
-    status: pending
+    status: completed
   - id: projects-data
     content: 新增 src/data/projects.ts 接口与占位数据
-    status: pending
+    status: completed
   - id: components
     content: 实现 Nav、FluidBackground、ProjectCard 组件
-    status: pending
+    status: completed
   - id: index-page
     content: 组装 index.astro：Hero + 作品网格（数据驱动）
-    status: pending
+    status: completed
   - id: verify
     content: dev/build 验证响应式与外链行为
-    status: pending
+    status: completed
 isProject: false
 ---
 
