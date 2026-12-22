@@ -1,0 +1,50 @@
+---
+// src/layouts/BaseLayout.astro
+// 功能：全站通用页面骨架（<html>/<head>/<body>），统一引入全局样式与设计令牌，
+//       提供标题/描述等 SEO 元信息，并通过插槽承载各页面内容
+// 对应 PRD：1 项目概述（艺术风格个人作品集）、3 风格与交互（桌面与手机自适应）
+// 对应 TECH_DESIGN：3 项目结构（src/layouts/BaseLayout.astro）
+import '../styles/global.css';
+
+interface Props {
+  title?: string;       // 页面标题，未传时使用站点默认标题
+  description?: string; // 页面描述，用于 meta description 与社交分享摘要
+}
+
+const {
+  title = '牛庆红 · 个人作品集',
+  description = '牛庆红的个人作品集：一名 C++ 程序员，AI 应用开发者。',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    {/* width=device-width 保证手机端按设备宽度渲染，配合响应式布局 */}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {/* 移动端浏览器地址栏配色与页面暖色底保持一致 */}
+    <meta name="theme-color" content="#fdf8f3" />
+
+    {/* 站点图标：svg 优先，ico 兜底（沿用脚手架资源） */}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    {/* Open Graph：分享链接时展示标题与描述 */}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+
+    {/* 预留具名插槽：个别页面需要时追加头部标签（样式/脚本/结构化数据） */}
+    <slot name="head" />
+  </head>
+  {/* 底色、文字色、字体由 global.css 的 base 层统一设置，这里只保证正文至少铺满一屏 */}
+  <body class="min-h-dvh">
+    <slot />
+  </body>
+</html>

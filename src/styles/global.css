@@ -1,1 +1,92 @@
+/* src/styles/global.css
+   功能：全局样式入口与设计令牌中心。引入 Tailwind CSS v4，统一定义暖色艺术风色板、圆角、阴影、字体与间距变量
+   对应 PRD：3 风格与交互（艺术感、暖色调、圆角细边框、桌面与手机自适应）
+   对应 AGENTS：4 样式与交互（颜色/圆角/间距统一用变量管理，避免魔法数字分散在各处） */
+
 @import "tailwindcss";
+
+/* ========== 设计令牌（Design Tokens） ==========
+   说明：Tailwind v4 直接在 CSS 中用 @theme 定义令牌，无需 tailwind.config 文件。
+   每个 --color-xxx 会自动生成 bg-xxx、text-xxx、border-xxx 等工具类（如 --color-ink → text-ink），
+   同时也会输出同名 CSS 变量到 :root，供下面的原生 CSS 用 var() 引用。
+   注意：注释里不要出现「星号 + 斜杠」的连写，否则会提前结束块注释。 */
+@theme {
+  /* —— 底色与文字：浅暖底 + 深灰字，避免纯白底与冷灰字 —— */
+  --color-cream: #fdf8f3;      /* 页面主底色，带一点暖黄 */
+  --color-sand: #f4e9dd;       /* 次级暖底：卡片底、分区背景 */
+  --color-ink: #2b2622;        /* 主文字：偏暖的深灰，近黑但不刺眼 */
+  --color-ink-soft: #6b6058;   /* 次要文字：简介、辅助说明 */
+  --color-line: #e8dcd0;       /* 细边框色，用于暖色卡片描边 */
+
+  /* —— 艺术流体色：琥珀 / 珊瑚 / 蜜桃，用于 Hero 流体背景与强调元素 —— */
+  --color-accent-amber: #f2a93b;  /* 琥珀：主强调色（按钮、下划线、流体高光） */
+  --color-accent-coral: #f2765b;  /* 珊瑚：次强调色（流体色块、链接 hover） */
+  --color-accent-blush: #f9c6a5;  /* 蜜桃：浅色流体过渡，保证背景通透 */
+
+  /* —— 字体：不使用默认 Inter；正文用中文友好无衬线，标题用衬线增强艺术感 —— */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei",
+    "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", ui-serif,
+    Georgia, serif;
+
+  /* —— 圆角：作品卡片统一「圆角细边框」风格 —— */
+  --radius-card: 1.25rem;     /* 卡片圆角 20px */
+  --radius-control: 0.75rem;  /* 按钮/输入类控件圆角 12px */
+  --radius-pill: 9999px;      /* 胶囊形：标签、圆角按钮 */
+
+  /* —— 阴影：轻量且偏暖，配合卡片悬浮上移使用 —— */
+  --shadow-soft: 0 2px 12px -6px rgb(43 38 34 / 0.16);
+  --shadow-lift: 0 16px 40px -20px rgb(43 38 34 / 0.3);
+
+  /* —— 间距：区块留白统一，避免在页面各处写死数值 —— */
+  --spacing-section: 6rem;   /* 区块上下间距，用法 py-section */
+  --spacing-gutter: 1.5rem;  /* 页面左右安全边距，用法 px-gutter */
+}
+
+/* ========== 基础样式 ========== */
+@layer base {
+  html {
+    /* 锚点跳转（如「查看我的作品」）平滑滚动；在下方 reduced-motion 中会被关闭 */
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* 字体平滑，提升暖色浅底上的文字可读性 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 选中文字用蜜桃色，呼应整体暖色调 */
+  ::selection {
+    background-color: var(--color-accent-blush);
+    color: var(--color-ink);
+  }
+
+  /* 键盘焦点可见：无障碍基本保障，用琥珀描边替代浏览器默认蓝框 */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-amber);
+    outline-offset: 3px;
+    border-radius: var(--radius-control);
+  }
+
+  /* 尊重系统「减少动态效果」偏好：关闭平滑滚动与非必要动画，避免影响可读性 */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
