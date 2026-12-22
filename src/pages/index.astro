@@ -1,15 +1,122 @@
 ---
 // src/pages/index.astro
-// 功能：网站首页，目前仅接入 BaseLayout 与设计令牌做占位校验，后续替换为 Hero 与作品区
-// 对应 PRD：2.1 首页（Hero）、2.2 作品区（Projects）
+// 功能：网站首页。首屏 Hero（个人介绍 + 流体背景 + 引导按钮），下方为作品区（卡片网格，数据来自 src/data/projects.ts）与简短「关于」区
+// 对应 PRD：2.1 首页（Hero）、2.2 作品区（Projects）、3 风格与交互（桌面与手机自适应）
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import FluidBackground from '../components/FluidBackground.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/projects';
+
+// 页脚版权年份，自动取当前年，避免每年手改
+const currentYear = new Date().getFullYear();
 ---
 
-<BaseLayout description="牛庆红的个人作品集：C++ 程序员、AI 应用开发者。">
-  {/* 占位内容：验证 BaseLayout 与设计令牌（px-gutter / py-section / font-display / text-ink-soft）可用，Step 5 替换为完整首页 */}
-  <main class="px-gutter py-section">
-    <h1 class="hero-title font-display text-3xl font-semibold">嘿，我是牛庆红</h1>
-    <p class="mt-4 text-ink-soft">一名C++程序员，AI应用开发者</p>
+<BaseLayout description="牛庆红的个人作品集：一名 C++ 程序员，AI 应用开发者。">
+  <Nav />
+
+  <main>
+    {/* ===== Hero：人名为主视觉 + 一句副标 + 两个 CTA + 流体背景，占满首屏（扣除导航 4rem 高度） ===== */}
+    <section
+      id="top"
+      class="hero relative isolate flex min-h-[calc(100dvh-4rem)] items-center overflow-hidden"
+    >
+      {/* 流体渐变背景垫在内容之下，纯 CSS 无 JS */}
+      <FluidBackground />
+
+      {/* relative 让内容层压在绝对定位的背景层之上；渐入动效只改 opacity/transform，不影响布局 */}
+      <div class="hero-content page-container relative py-section">
+        <p class="hero-eyebrow text-sm font-medium tracking-[0.2em] text-ink-soft">个人作品集</p>
+
+        <h1
+          class="hero-title mt-4 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl lg:text-6xl"
+        >
+          嘿，我是牛庆红
+        </h1>
+
+        <p class="hero-subtitle mt-6 text-lg text-ink-soft sm:text-xl">一名C++程序员，AI应用开发者</p>
+
+        <div class="hero-actions mt-10 flex flex-wrap items-center gap-4">
+          {/* 主 CTA：锚点滚动到作品区（html 已开启平滑滚动，区块带 scroll-mt 避开吸顶导航） */}
+          <a
+            href="#projects"
+            class="hero-cta hero-cta--primary inline-flex items-center justify-center rounded-pill bg-accent-amber px-6 py-3 text-sm font-semibold text-ink shadow-soft transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-accent-coral hover:shadow-lift"
+          >
+            查看我的作品
+          </a>
+          {/* 次 CTA：跳到页内「关于」区，作为「了解更多」的落点 */}
+          <a
+            href="#about"
+            class="hero-cta hero-cta--ghost inline-flex items-center justify-center rounded-pill border border-line bg-cream/70 px-6 py-3 text-sm font-medium text-ink transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-sand"
+          >
+            了解更多
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {/* ===== 作品区：标题 + 简介 + 卡片网格；作品内容全部来自 projects.ts，页面不硬编码 ===== */}
+    <section id="projects" class="scroll-mt-20 py-section">
+      <div class="page-container">
+        <header class="projects-header max-w-2xl">
+          <h2 class="section-title font-display text-3xl font-semibold text-ink sm:text-4xl">作品</h2>
+          <p class="section-desc mt-4 text-ink-soft">
+            这里收录了我做过的一些项目，点击任意卡片会在新窗口打开对应的 GitHub 仓库。
+          </p>
+        </header>
+
+        {/* 响应式网格：手机单列、平板两列、桌面三列 */}
+        <div class="card-grid mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            projects.map((project) => (
+              <ProjectCard {...project} />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {/* ===== 关于区：Hero「了解更多」的落点；只写 PRD 中已有的事实，不编造额外履历 ===== */}
+    <section id="about" class="scroll-mt-20 pb-section">
+      <div class="page-container">
+        <div class="about-panel rounded-card border border-line bg-sand/60 p-8 sm:p-10">
+          <h2 class="section-title font-display text-2xl font-semibold text-ink sm:text-3xl">
+            关于我
+          </h2>
+          <p class="mt-4 max-w-2xl leading-relaxed text-ink-soft">
+            我是一名 C++ 程序员，同时在做 AI 应用开发。这个站点用来集中展示我的作品，新作品会陆续补充在作品区。
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="border-t border-line/70">
+    <div
+      class="page-container flex flex-col gap-2 py-8 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between"
+    >
+      <span>© {currentYear} 牛庆红</span>
+      <span>Astro + Tailwind CSS 构建</span>
+    </div>
+  </footer>
 </BaseLayout>
+
+<style>
+  /* 首屏内容轻微上浮渐入：仅用 opacity + transform，保持轻量且不触发重排 */
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .hero-content {
+    animation: hero-rise 0.7s ease-out both;
+  }
+</style>
+
 
