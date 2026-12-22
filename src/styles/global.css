@@ -9,8 +9,11 @@
    说明：Tailwind v4 直接在 CSS 中用 @theme 定义令牌，无需 tailwind.config 文件。
    每个 --color-xxx 会自动生成 bg-xxx、text-xxx、border-xxx 等工具类（如 --color-ink → text-ink），
    同时也会输出同名 CSS 变量到 :root，供下面的原生 CSS 用 var() 引用。
-   注意：注释里不要出现「星号 + 斜杠」的连写，否则会提前结束块注释。 */
-@theme {
+   注意：不要写成「星号紧接斜杠」的连写，否则会提前结束块注释。
+   这里用 `@theme static` 而非 `@theme`：默认 @theme 会裁剪未被工具类使用的变量，
+   但组件内联 <style> 里是直接用 var() 引用的（如流体背景色块），Tailwind 无法从类名推断，
+   所以强制输出本块的令牌，保证原生 CSS 也拿得到。 */
+@theme static {
   /* —— 底色与文字：浅暖底 + 深灰字，避免纯白底与冷灰字 —— */
   --color-cream: #fdf8f3;      /* 页面主底色，带一点暖黄 */
   --color-sand: #f4e9dd;       /* 次级暖底：卡片底、分区背景 */
@@ -67,9 +70,10 @@
     color: var(--color-ink);
   }
 
-  /* 键盘焦点可见：无障碍基本保障，用琥珀描边替代浏览器默认蓝框 */
+  /* 键盘焦点可见：无障碍基本保障。用深灰描边替代浏览器默认蓝框，
+     比强调色（琥珀/珊瑚）在浅暖底上对比度更高，焦点位置更清晰 */
   :focus-visible {
-    outline: 2px solid var(--color-accent-amber);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
     border-radius: var(--radius-control);
   }
@@ -88,5 +92,17 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* ========== 可复用组件类 ========== */
+@layer components {
+  /* 页面内容统一容器：限制最大宽度并复用左右安全边距 px-gutter（1.5rem），
+     让导航、Hero、作品区的内容左右边界对齐；桌面端居中，手机端铺满 */
+  .page-container {
+    width: 100%;
+    max-width: 72rem; /* 72rem = 1152px，与 max-w-6xl 对齐 */
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
   }
 }

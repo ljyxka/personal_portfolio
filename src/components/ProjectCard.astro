@@ -1,0 +1,41 @@
+---
+// src/components/ProjectCard.astro
+// 功能：单个作品卡片，展示年份、项目名与一句话简介，整张卡片即 GitHub 仓库链接
+// 对应 PRD：2.2 作品区（每张卡片包含年份、项目名、一句话简介、GitHub 链接，点击跳转对应仓库）、
+//           3 风格与交互（极简暖色、圆角细边框、卡片轻微悬浮、外链新窗口打开）
+// 对应 AGENTS：3 数据与组件分离（字段由 src/data/projects.ts 传入，组件内不硬编码作品内容）
+import type { Project } from '../data/projects';
+
+// 卡片字段与 Project 完全一致，使用方直接 <ProjectCard {...project} /> 展开传入
+type Props = Project;
+
+const { year, name, desc, github } = Astro.props;
+---
+
+{/* 整卡即链接：外链必须新窗口打开，rel="noopener noreferrer" 防止新页面通过 window.opener 劫持原页面 */}
+<a
+  class="project-card group flex h-full flex-col rounded-card border border-line bg-sand/60 p-6 transition duration-200 ease-out hover:-translate-y-1 hover:border-accent-amber/70 hover:bg-sand hover:shadow-lift"
+  href={github}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  {/* 年份标签：胶囊形 + 细边框，弱化为辅助信息 */}
+  <span
+    class="project-card-year inline-flex w-fit items-center rounded-pill border border-line bg-cream px-2.5 py-1 text-xs font-medium tracking-wider text-ink-soft"
+  >
+    {year}
+  </span>
+
+  <h3 class="project-card-name mt-4 font-display text-xl font-semibold text-ink">{name}</h3>
+
+  <p class="project-card-desc mt-2 text-sm leading-relaxed text-ink-soft">{desc}</p>
+
+  {/* mt-auto 把引导文案压到卡片底部，保证同一行卡片高度不一时底部对齐 */}
+  <span class="project-card-cta mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-medium text-ink">
+    查看 GitHub 仓库
+    {/* 箭头在整卡 hover 时右移一小步（group-hover 联动），轻量提示「可点击跳转」 */}
+    <span aria-hidden="true" class="text-accent-coral transition-transform duration-200 group-hover:translate-x-1">→</span>
+    {/* 视觉上不显示，仅告知读屏器外链行为 */}
+    <span class="sr-only">（在新窗口打开）</span>
+  </span>
+</a>
