@@ -28,9 +28,8 @@
 
 ```
 personal_portfolio/
-├── astro.config.mx
+├── astro.config.mjs          # 只注册 @tailwindcss/vite 插件
 ├── package.json
-├── tailwind.config.cjs
 ├── tsconfig.json
 ├── public/
 │   └── images/              # 作品图片、背景图
@@ -125,4 +124,6 @@ import ProjectCard from '../components/ProjectCard.astro';
 
 ---
 
-*文档版本：v1.1（简化版，基于 PRD.md）*
+*文档版本：v1.2（简化版，基于 PRD.md）*
+
+> 技术栈、关键 API 与操作步骤的逐项速查见 `STACK_AND_STEPS.md`。
