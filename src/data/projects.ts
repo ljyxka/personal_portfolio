@@ -3,6 +3,15 @@
 // 对应 PRD：2.2 作品区（Projects）、4 内容维护（新增/修改作品只改数据，无需动页面结构）
 // 对应 TECH_DESIGN：4 数据管理（数据结构 + 维护操作示例）
 // 维护方式：新增/修改/删除作品，只需编辑下方 projects 数组中的对应对象
+//
+// 改完之后的发布步骤（在项目根目录执行，PowerShell 一行行来）：
+//   npm run dev                 # 本地预览：保存本文件即热更新，改完先看效果
+//   npm run build               # 打包到 dist/（预览服务 npm run preview 读的是 dist，必须重新 build 才生效）
+//   git add -A
+//   git commit -m "content: 更新作品数据"
+//   git push
+// 备注：git push 若在 PowerShell 里红字报 NativeCommandError，只是 git 把进度写到 stderr 的误报，
+//       用 git log --oneline -1 --decorate 看有没有 (HEAD -> main, origin/main) 即可确认推送成功。
 
 /** 单个作品的数据结构 */
 export interface Project {
